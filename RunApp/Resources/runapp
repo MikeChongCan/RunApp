@@ -1,8 +1,34 @@
 #!/usr/bin/env bash
 # runapp — open a folder or Xcode project in RunApp, like `xed`.
 #   runapp            # current folder
+#   runapp [dir path]
 #   runapp path/to/App.xcodeproj
 set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: runapp [dir path]
+
+Open a project folder, .xcworkspace, .xcodeproj or Package.swift in RunApp.
+With no path, opens the current folder.
+
+  runapp                      open the current folder
+  runapp ~/Code/MyApp         open a folder
+  runapp MyApp.xcodeproj      open a project file
+
+Set RUNAPP_APP=/path/to/RunApp.app to use a specific copy of RunApp.
+USAGE
+}
+
+if [[ $# -gt 1 ]]; then
+  echo "runapp: too many arguments" >&2
+  usage >&2
+  exit 2
+fi
+case "${1:-}" in
+  -h | --help) usage; exit 0 ;;
+  -*) echo "runapp: unknown option: $1" >&2; usage >&2; exit 2 ;;
+esac
 
 target="${1:-.}"
 if [[ ! -e "$target" ]]; then
@@ -15,7 +41,7 @@ else
   abs="$(cd "$(dirname "$target")" && pwd -P)/$(basename "$target")"
 fi
 
-# Find RunApp: $RUNAPP_APP, the app this script ships in (RunApp › Install Command Line Tool… symlinks
+# Find RunApp: $RUNAPP_APP, the app this script ships in (RunApp › Install CLI… symlinks
 # RunApp.app/Contents/Resources/runapp), /Applications, ~/Applications, then the newest Debug build in DerivedData.
 app="${RUNAPP_APP:-}"
 if [[ -z "$app" ]]; then

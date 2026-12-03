@@ -13,7 +13,7 @@ USB or Wi‑Fi device, or a simulator), then press **Play**. Under the hood it c
 
 | Feature | How |
 | --- | --- |
-| `runapp .` / `runapp path/to/App.xcodeproj` | Small CLI shim that opens the app via `open -a RunApp --args <path>` (same idea as `xed`). Ships in the app; RunApp › Install Command Line Tool… links it into `/usr/local/bin` |
+| `runapp .` / `runapp path/to/App.xcodeproj` | Small CLI shim that opens the app via `open -a RunApp --args <path>` (same idea as `xed`). Ships in the app; RunApp › Install CLI… links it into `/usr/local/bin` |
 | Find project | Look in the folder for `*.xcworkspace`, then `*.xcodeproj`, then `Package.swift` (SweetPad also handles Tuist and XcodeGen) |
 | Scheme list | `sweetpad scheme list -o json` |
 | Configurations | `sweetpad project info -o json` → `data.configurations`; pass `--configuration <C>` |
@@ -128,7 +128,7 @@ RunApp/
     Console/                Build / app output / device log tabs
     Onboarding/             Toolchain check (Xcode, brew, sweetpad)
     Updates/                Sparkle 2 controller and Check for Updates menu
-    CommandLineTool/        Install Command Line Tool… (links /usr/local/bin/runapp)
+    CommandLineTool/        Install CLI… (links /usr/local/bin/runapp)
   Core/
     SweetPad/               SweetPadClient: runs the process, decodes JSON/NDJSON envelopes
     Models/                 Scheme, Destination (kind: mac|usb|wifi|simulator), BuildEvent
