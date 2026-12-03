@@ -20,15 +20,15 @@ Set RUNAPP_APP=/path/to/RunApp.app to use a specific copy of RunApp.
 USAGE
 }
 
-case "${1:-}" in
-  -h | --help) usage; exit 0 ;;
-  -*) echo "runapp: unknown option: $1" >&2; usage >&2; exit 2 ;;
-esac
 if [[ $# -gt 1 ]]; then
   echo "runapp: too many arguments" >&2
   usage >&2
   exit 2
 fi
+case "${1:-}" in
+  -h | --help) usage; exit 0 ;;
+  -*) echo "runapp: unknown option: $1" >&2; usage >&2; exit 2 ;;
+esac
 
 target="${1:-.}"
 if [[ ! -e "$target" ]]; then

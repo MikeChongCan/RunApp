@@ -72,7 +72,8 @@ enum CommandLineTool {
         }
     }
 
-    private static let usage = "In Terminal, run `runapp [dir path]` to open a project in RunApp. With no path it opens the current folder. Run `runapp --help` for more."
+    private static let usage = "In Terminal, run `runapp [dir path]` to open a project in RunApp. "
+        + "With no path it opens the current folder. Run `runapp --help` for more."
 
     /// Links without a password when possible, otherwise through `osascript … with administrator privileges`.
     /// Returns `false` when the user cancels the password prompt.
