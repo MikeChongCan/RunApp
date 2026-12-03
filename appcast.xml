@@ -21,5 +21,13 @@
       <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
       <enclosure url="https://github.com/MikeChongCan/RunApp/releases/download/v0.2.0/RunApp-0.2.0.zip" length="3444209" type="application/octet-stream" sparkle:edSignature="kgJ+o/aXWHW7bf/uquJnJYhluYi9o24xkBSrXf5tFELpEXiG9oL6R4kaHXtLhluRYEuoG221oXkpOYNrvnptDg=="/>
     </item>
+    <item>
+      <title>Version 0.3.0</title>
+      <pubDate>Thu, 03 Dec 2026 03:40:14 +0000</pubDate>
+      <sparkle:version>3</sparkle:version>
+      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/MikeChongCan/RunApp/releases/download/v0.3.0/RunApp-0.3.0.zip" length="3460705" type="application/octet-stream" sparkle:edSignature="a/bIfjB3peyCPmrW0Sk8RgjmDcAsvvKJbvtwP68HZKCrsBIH8b2PSjyd1/zNCQDqc4Zww4fhw2fhOdQOXqmYBg=="/>
+    </item>
   </channel>
 </rss>
