@@ -28,7 +28,7 @@ enum CommandLineTool {
         return resolved == URL(fileURLWithPath: script).standardizedFileURL.path ? .installed : .other(resolved)
     }
 
-    /// App menu › Install Command Line Tool…
+    /// App menu › Install CLI…
     static func presentInstall() {
         guard let script = Bundle.main.url(forResource: "runapp", withExtension: nil)?.path else {
             showAlert("The runapp script is missing from this copy of RunApp.", style: .critical)
@@ -50,7 +50,7 @@ enum CommandLineTool {
         }
 
         let confirm = NSAlert()
-        confirm.messageText = "Install the runapp command?"
+        confirm.messageText = "Install the runapp CLI?"
         var info = "RunApp will create a link at \(linkPath). You may be asked for an administrator password."
         if case let .other(existing) = current {
             info += "\n\nThis replaces the existing \(linkPath) (\(existing))."
@@ -72,7 +72,7 @@ enum CommandLineTool {
         }
     }
 
-    private static let usage = "In Terminal, run `runapp .` in a project folder, or `runapp path/to/App.xcodeproj`."
+    private static let usage = "In Terminal, run `runapp [dir path]` to open a project in RunApp. With no path it opens the current folder. Run `runapp --help` for more."
 
     /// Links without a password when possible, otherwise through `osascript … with administrator privileges`.
     /// Returns `false` when the user cancels the password prompt.

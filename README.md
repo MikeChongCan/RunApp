@@ -13,11 +13,12 @@ Status: early skeleton. MIT licensed.
 
 ## Install the `runapp` command
 
-In RunApp, choose **RunApp › Install Command Line Tool…**. It links `/usr/local/bin/runapp` to the script
+In RunApp, choose **RunApp › Install CLI…**. It links `/usr/local/bin/runapp` to the script
 inside the app (asking for an administrator password if needed). Then:
 
 ```bash
-runapp .                         # open the current folder
+runapp                           # open the current folder
+runapp ~/Code/MyApp              # runapp [dir path]: open a folder
 runapp path/to/App.xcodeproj     # or a specific project / workspace
 ```
 
