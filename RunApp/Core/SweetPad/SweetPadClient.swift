@@ -148,7 +148,7 @@ struct SweetPadClient: Sendable {
 
     /// Runs `sweetpad <args> -o json --non-interactive` and decodes `data` as `Payload`.
     func json<Payload: Decodable & Sendable>(_ args: [String], as _: Payload.Type = Payload.self) async throws -> Payload {
-        let output = try await execute(args: args + ["-o", "json", "--non-interactive"])
+        let output = try await execute(args: Self.withOutputFlags(args, ["-o", "json", "--non-interactive"]))
         return try Self.decodePayload(Payload.self, from: output)
     }
 
@@ -200,7 +200,13 @@ struct SweetPadClient: Sendable {
     /// The stream finishes after the process exits; the last event is normally `.result`.
     /// stderr (which repeats the error envelope on failure) is ignored here.
     func stream(_ args: [String]) -> AsyncThrowingStream<BuildEvent, Error> {
-        spawnStream(args + ["-o", "ndjson", "--non-interactive"], parse: BuildEvent.parse(line:))
+        spawnStream(Self.withOutputFlags(args, ["-o", "ndjson", "--non-interactive"]), parse: BuildEvent.parse(line:))
+    }
+
+    /// Inserts `flags` before a `--` passthrough, so they reach sweetpad and not xcodebuild.
+    static func withOutputFlags(_ args: [String], _ flags: [String]) -> [String] {
+        guard let separator = args.firstIndex(of: "--") else { return args + flags }
+        return Array(args[..<separator]) + flags + Array(args[separator...])
     }
 
     /// Runs `sweetpad <args>` and yields each raw stdout line, e.g. for `app logs -o ndjson`, whose lines are
@@ -222,27 +228,50 @@ struct SweetPadClient: Sendable {
                 return
             }
             let stdoutPipe = Pipe()
+            let stderrPipe = Pipe()
             process.standardOutput = stdoutPipe
-            process.standardError = FileHandle.nullDevice
+            process.standardError = stderrPipe
             process.standardInput = FileHandle.nullDevice
 
             let splitter = LineSplitter()
+            let yielded = LockedFlag()
+            let stderrBuffer = LockedData()
             stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
                 for line in splitter.feed(handle.availableData) {
                     if let element = parse(line) {
+                        yielded.set()
                         continuation.yield(element)
                     }
                 }
             }
-            process.terminationHandler = { _ in
+            stderrPipe.fileHandleForReading.readabilityHandler = { stderrBuffer.append($0.availableData) }
+            process.terminationHandler = { process in
                 stdoutPipe.fileHandleForReading.readabilityHandler = nil
+                stderrPipe.fileHandleForReading.readabilityHandler = nil
                 let rest = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+                stderrBuffer.append(stderrPipe.fileHandleForReading.readDataToEndOfFile())
                 for line in splitter.feed(rest) + splitter.flush() {
                     if let element = parse(line) {
+                        yielded.set()
                         continuation.yield(element)
                     }
                 }
-                continuation.finish()
+                // No parsable output at all: surface stderr instead of failing silently.
+                let status = process.terminationStatus
+                let cancelled = process.terminationReason == .uncaughtSignal
+                    || status == SweetPadExitCode.terminated.rawValue
+                    || status == SweetPadExitCode.interrupted.rawValue
+                if status != 0, !cancelled, !yielded.value {
+                    let stderr = String(decoding: stderrBuffer.value, as: UTF8.self)
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                    continuation.finish(throwing: SweetPadClientError.failed(
+                        exitCode: status,
+                        error: Self.decodeError(from: ProcessOutput(exitCode: status, stdout: Data(), stderr: stderrBuffer.value)),
+                        stderr: stderr
+                    ))
+                } else {
+                    continuation.finish()
+                }
             }
             let box = ProcessBox(process)
             continuation.onTermination = { _ in box.terminate() }
@@ -287,6 +316,20 @@ private final class LockedData: @unchecked Sendable {
 
     var value: Data {
         lock.withLock { data }
+    }
+}
+
+/// A one-way flag set from pipe callbacks.
+private final class LockedFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var flag = false
+
+    func set() {
+        lock.withLock { flag = true }
+    }
+
+    var value: Bool {
+        lock.withLock { flag }
     }
 }
 

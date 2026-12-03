@@ -73,7 +73,7 @@ struct DestinationRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol)
+            Image(systemName: destination.symbolName)
                 .frame(width: 18)
             VStack(alignment: .leading, spacing: 1) {
                 Text(destination.name)
@@ -94,20 +94,6 @@ struct DestinationRow: View {
         }
         .opacity(destination.connection == "unavailable" ? 0.5 : 1)
         .accessibilityElement(children: .combine)
-    }
-
-    private var symbol: String {
-        switch destination.kind {
-        case .mac: "laptopcomputer"
-        case .simulator: destination.os == "iOS" && destination.name.contains("iPad") ? "ipad" : "iphone"
-        case .usb, .wifi:
-            switch destination.os {
-            case "watchOS": "applewatch"
-            case "tvOS": "appletv"
-            case "visionOS": "visionpro"
-            default: destination.name.localizedCaseInsensitiveContains("ipad") ? "ipad" : "iphone"
-            }
-        }
     }
 
     private var subtitle: String {
