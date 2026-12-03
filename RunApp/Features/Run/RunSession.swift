@@ -187,6 +187,7 @@ final class RunSession {
 
         runTask = Task {
             var result: ResultLine?
+            var thrown: String?
             do {
                 for try await event in client.stream(args) {
                     handle(event)
@@ -195,10 +196,10 @@ final class RunSession {
                     }
                 }
             } catch {
-                append(.error, error.localizedDescription)
+                thrown = error.localizedDescription
             }
             guard !Task.isCancelled else { return }
-            finishBuild(result, destination: destination)
+            finishBuild(result, thrownMessage: thrown, destination: destination)
         }
     }
 
@@ -226,9 +227,12 @@ final class RunSession {
         }
     }
 
-    private func finishBuild(_ result: ResultLine?, destination: Destination) {
+    private func finishBuild(_ result: ResultLine?, thrownMessage: String? = nil, destination: Destination) {
         guard let result, result.ok else {
-            let message = result?.error?.message ?? "sweetpad exited without a result"
+            let message = result?.error?.message ?? thrownMessage ?? "sweetpad exited without a result"
+            if result == nil {
+                errorCount += 1
+            }
             append(.error, "✖ \(message)")
             if SigningOverride.isSigningFailure(message) {
                 signingProblem = true

@@ -112,3 +112,75 @@ struct PairedDevice: Codable, Hashable, Sendable {
 struct DeviceListPayload: Codable, Sendable {
     let devices: [PairedDevice]
 }
+
+extension Destination {
+    /// SF Symbol for menus and the sidebar.
+    var symbolName: String {
+        switch kind {
+        case .mac: "laptopcomputer"
+        case .simulator: name.localizedCaseInsensitiveContains("ipad") ? "ipad" : "iphone"
+        case .usb, .wifi:
+            switch os {
+            case "watchOS": "applewatch"
+            case "tvOS": "appletv"
+            case "visionOS": "visionpro"
+            default: name.localizedCaseInsensitiveContains("ipad") ? "ipad" : "iphone"
+            }
+        }
+    }
+}
+
+/// One section of the toolbar destination menu: This Mac, Devices, then one section per simulator OS version.
+struct DestinationGroup: Identifiable, Equatable {
+    let title: String
+    let destinations: [Destination]
+    /// Simulator sections name the OS once in the header, so rows show only the name.
+    let showsOSInRow: Bool
+
+    var id: String {
+        title
+    }
+
+    func itemTitle(_ destination: Destination) -> String {
+        if !showsOSInRow {
+            return destination.name
+        }
+        if destination.kind == .usb {
+            return "\(destination.displayName) · USB"
+        }
+        if destination.kind == .wifi {
+            return "\(destination.displayName) · Wi‑Fi"
+        }
+        return destination.displayName
+    }
+
+    /// Keeps SweetPad's order inside each section (newest simulator runtimes first).
+    static func groups(for destinations: [Destination]) -> [DestinationGroup] {
+        var result: [DestinationGroup] = []
+        let macs = destinations.filter { $0.kind == .mac }
+        if !macs.isEmpty {
+            result.append(DestinationGroup(title: "This Mac", destinations: macs, showsOSInRow: false))
+        }
+        let devices = destinations.filter { $0.kind == .usb || $0.kind == .wifi }
+        if !devices.isEmpty {
+            result.append(DestinationGroup(title: "Devices", destinations: devices, showsOSInRow: true))
+        }
+        var runtimes: [String] = []
+        var byRuntime: [String: [Destination]] = [:]
+        for simulator in destinations where simulator.kind == .simulator {
+            let runtime = simulator.osVersion.isEmpty ? simulator.os : "\(simulator.os) \(simulator.osVersion)"
+            if byRuntime[runtime] == nil {
+                runtimes.append(runtime)
+            }
+            byRuntime[runtime, default: []].append(simulator)
+        }
+        for runtime in runtimes {
+            result.append(DestinationGroup(
+                title: "\(runtime) Simulators",
+                destinations: byRuntime[runtime] ?? [],
+                showsOSInRow: false
+            ))
+        }
+        return result
+    }
+}

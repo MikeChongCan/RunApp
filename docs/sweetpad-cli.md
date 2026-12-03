@@ -18,6 +18,8 @@ the Swift models in `RunApp/Core/Models` and `RunApp/Core/SweetPad` decode. Re-c
 - **Flag order:** global flags (`-C <dir>`, `-o`, `--non-interactive`, `--developer-dir`) go anywhere. Target-selection flags
   (`--workspace`, `--project`, `--scheme`, `--configuration`, `--on`, `--destination`) are **subcommand** flags and must come
   after the subcommand. `sweetpad --project X scheme list` is a usage error (exit 2).
+  "Anywhere" stops at `--`: everything after it goes to xcodebuild. `run … -- A=1 -o ndjson` fails with
+  `xcodebuild: invalid option '-o'` in plain text and no `result` line. Put `-o` and `--non-interactive` before `--`.
 - Key casing: camelCase everywhere, **except** `lastLaunchedApp` in `status` / `context show`, which uses snake_case keys.
 - Keys print in alphabetical order (pretty JSON for `-o json`, compact for ndjson).
 

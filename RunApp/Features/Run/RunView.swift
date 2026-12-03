@@ -69,8 +69,13 @@ struct RunView: View {
             .disabled(session.isBusy || session.schemes.isEmpty)
 
             Picker("Destination", selection: $session.destinationID) {
-                ForEach(session.destinations) { destination in
-                    Text(destination.displayName).tag(Optional(destination.id))
+                ForEach(DestinationGroup.groups(for: session.destinations)) { group in
+                    Section(group.title) {
+                        ForEach(group.destinations) { destination in
+                            Label(group.itemTitle(destination), systemImage: destination.symbolName)
+                                .tag(Optional(destination.id))
+                        }
+                    }
                 }
             }
             .help("Run destination")
