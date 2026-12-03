@@ -68,18 +68,9 @@ struct RunView: View {
             .help("Scheme")
             .disabled(session.isBusy || session.schemes.isEmpty)
 
-            Picker("Destination", selection: $session.destinationID) {
-                ForEach(DestinationGroup.groups(for: session.destinations)) { group in
-                    Section(group.title) {
-                        ForEach(group.destinations) { destination in
-                            Label(group.itemTitle(destination), systemImage: destination.symbolName)
-                                .tag(Optional(destination.id))
-                        }
-                    }
-                }
-            }
-            .help("Run destination")
-            .disabled(session.isBusy)
+            DestinationPicker(destinations: session.destinations, selection: $session.destinationID)
+                .help("Run destination")
+                .disabled(session.isBusy)
 
             Picker("Configuration", selection: $session.configuration) {
                 ForEach(session.configurations, id: \.self) { Text($0).tag($0) }

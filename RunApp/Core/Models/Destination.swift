@@ -183,4 +183,26 @@ struct DestinationGroup: Identifiable, Equatable {
         }
         return result
     }
+
+    /// Groups like `groups(for:)`, keeping only destinations whose name, OS, OS version or display name
+    /// contains `query` (case-insensitive). Empty groups are dropped. A blank query keeps everything.
+    static func groups(for destinations: [Destination], matching query: String) -> [DestinationGroup] {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !needle.isEmpty else {
+            return groups(for: destinations)
+        }
+        return groups(for: destinations).compactMap { group in
+            let matches = group.destinations.filter { $0.matches(needle) }
+            return matches.isEmpty
+                ? nil
+                : DestinationGroup(title: group.title, destinations: matches, showsOSInRow: group.showsOSInRow)
+        }
+    }
+}
+
+extension Destination {
+    /// Case-insensitive search used by the destination picker's filter field.
+    func matches(_ query: String) -> Bool {
+        [name, os, osVersion, displayName].contains { $0.localizedCaseInsensitiveContains(query) }
+    }
 }
