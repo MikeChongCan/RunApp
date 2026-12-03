@@ -42,7 +42,7 @@ struct DestinationPicker: View {
 
 /// Popover content: a filter field, then the grouped destinations. ↑/↓ move the highlight,
 /// Return picks it, Escape closes.
-private struct DestinationSearchList: View {
+struct DestinationSearchList: View {
     let destinations: [Destination]
     @Binding var selection: Destination.ID?
     let dismiss: () -> Void
@@ -57,6 +57,16 @@ private struct DestinationSearchList: View {
 
     private var visibleIDs: [Destination.ID] {
         groups.flatMap { $0.destinations.map(\.id) }
+    }
+
+    /// Returns `highlight` when it is still in `visible`, else the first visible ID.
+    /// Keeps a stale highlight (a device that disappeared, or a `selection` that is not listed)
+    /// from being chosen by Return. `nil` when nothing is visible.
+    static func resolvedHighlight(_ highlight: Destination.ID?, visible: [Destination.ID]) -> Destination.ID? {
+        if let highlight, visible.contains(highlight) {
+            return highlight
+        }
+        return visible.first
     }
 
     var body: some View {
@@ -75,7 +85,7 @@ private struct DestinationSearchList: View {
         .frame(maxHeight: 460)
         .onAppear {
             query = ""
-            highlightID = selection ?? visibleIDs.first
+            highlightID = Self.resolvedHighlight(selection, visible: visibleIDs)
             fieldFocused = true
         }
         .onChange(of: query) {
@@ -101,7 +111,7 @@ private struct DestinationSearchList: View {
                     return .handled
                 }
                 .onKeyPress(.return) {
-                    if let id = highlightID ?? visibleIDs.first {
+                    if let id = Self.resolvedHighlight(highlightID, visible: visibleIDs) {
                         choose(id)
                     }
                     return .handled

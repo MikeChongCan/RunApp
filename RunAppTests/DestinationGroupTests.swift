@@ -68,4 +68,22 @@ struct DestinationGroupTests {
         #expect(SweetPadClient.withOutputFlags(["run", "--", "A=1"], ["-o", "ndjson"]) == ["run", "-o", "ndjson", "--", "A=1"])
         #expect(SweetPadClient.withOutputFlags(["build"], ["-o", "json"]) == ["build", "-o", "json"])
     }
+
+    @Test func resolvedHighlightKeepsAVisibleHighlight() {
+        #expect(DestinationSearchList.resolvedHighlight("b", visible: ["a", "b", "c"]) == "b")
+    }
+
+    @Test func resolvedHighlightFallsBackToFirstVisible() {
+        #expect(DestinationSearchList.resolvedHighlight("gone", visible: ["a", "b"]) == "a")
+        #expect(DestinationSearchList.resolvedHighlight("gone", visible: ["only"]) == "only")
+    }
+
+    @Test func resolvedHighlightWithNilHighlightUsesFirstVisible() {
+        #expect(DestinationSearchList.resolvedHighlight(nil, visible: ["a", "b"]) == "a")
+    }
+
+    @Test func resolvedHighlightIsNilWhenNothingIsVisible() {
+        #expect(DestinationSearchList.resolvedHighlight("a", visible: []) == nil)
+        #expect(DestinationSearchList.resolvedHighlight(nil, visible: []) == nil)
+    }
 }
